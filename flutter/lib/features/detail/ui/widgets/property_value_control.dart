@@ -535,13 +535,6 @@ class _TextFieldState extends State<_TextField> {
   late final _controller = TextEditingController(text: widget.value);
 
   @override
-  void didUpdateWidget(_TextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 初期状態に戻したときなど、外から値が変わったら入力欄を合わせる
-    if (widget.value != _controller.text) _controller.text = widget.value;
-  }
-
-  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
