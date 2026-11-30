@@ -119,9 +119,9 @@ final class DetailState {
     final value = setting.value;
     if (child == null || value is! NestedValue) {
       // 付けた側が ON になるので、同時に使えない相手は OFF にする
-      final conflict = on ? comparingSpec?.conflictIn(settings) : null;
+      final conflicts = on ? comparingSpec?.conflictsIn(settings) : null;
       return {
-        ...settings.withOff(conflict),
+        ...settings.withOff(conflicts ?? const []),
         comparing.name: setting.copyWith(on: on),
       };
     }

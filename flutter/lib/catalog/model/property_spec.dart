@@ -87,9 +87,9 @@ final class PropertySpec {
   ControlValue valueIn(Map<String, PropertySetting> settings) =>
       settings[name]?.value ?? control.initial;
 
-  /// [settings] で ON になっている、同時には使えない相手。いなければ `null`。
-  String? conflictIn(Map<String, PropertySetting> settings) =>
-      excludes.where(settings.isOn).firstOrNull;
+  /// [settings] で ON になっている、同時には使えない相手の全部。[excludes] の順。
+  List<String> conflictsIn(Map<String, PropertySetting> settings) =>
+      excludes.where(settings.isOn).toList();
 
   /// [settings] のもとで [requires] の相手が OFF か。相手がなければ `false`。
   bool lacksRequiredIn(Map<String, PropertySetting> settings) =>

@@ -773,4 +773,50 @@ void main() {
       expect(withoutSide['decoration']!.on, isTrue);
     });
   });
+
+  group('同時に使えない相手が 2 つ ON', () {
+    ProviderContainer makeTwoPartners() =>
+        makeContainer(repository: FakeCatalogRepository([twoPartnersEntry]));
+    DetailNotifier notifierOf(ProviderContainer c) =>
+        c.read(detailProvider('twoPartners').notifier);
+    DetailState stateOf(ProviderContainer c) =>
+        c.read(detailProvider('twoPartners'));
+    List<String> onNames(Map<String, PropertySetting> settings) => [
+      for (final MapEntry(:key, :value) in settings.entries)
+        if (value.on) key,
+    ];
+
+    test('TC-97: ON にすると相手を全部 OFF にし、値は覚え、最初の 1 つを知らせる', () {
+      final c = makeTwoPartners();
+      notifierOf(c)
+        ..propertyValueChanged('second', const SwitchValue(false))
+        ..propertyToggled('whole', true);
+      expect(onNames(stateOf(c).settings), ['whole']);
+      expect(stateOf(c).settings['second']!.value, const SwitchValue(false));
+      expect(
+        stateOf(c).notice,
+        const ExclusionNotice(turnedOn: 'whole', turnedOff: 'first'),
+      );
+    });
+
+    test('TC-97: ON にしてから OFF にしても、相手は OFF のまま', () {
+      final c = makeTwoPartners();
+      notifierOf(c)
+        ..propertyToggled('whole', true)
+        ..propertyToggled('whole', false);
+      expect(onNames(stateOf(c).settings), isEmpty);
+    });
+
+    test('TC-97: 比較の付けた側は相手を全部 OFF にする（付けない側はそのまま）', () {
+      final c = makeTwoPartners();
+      notifierOf(c)
+        ..propertySelected('whole')
+        ..compareTapped('whole');
+      expect(onNames(stateOf(c).settingsForSide(on: true)), ['whole']);
+      expect(onNames(stateOf(c).settingsForSide(on: false)), [
+        'first',
+        'second',
+      ]);
+    });
+  });
 }

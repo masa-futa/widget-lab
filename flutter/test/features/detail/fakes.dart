@@ -258,3 +258,40 @@ final relationEntry = WidgetEntry(
   build: (args) => const SizedBox(),
   codeName: 'Relation',
 );
+
+/// 同時に使えない相手を 2 つ持つプロパティ（whole）のある試しの収録データ。
+/// 相手どうし（first・second）は同時に使える。
+final twoPartnersEntry = WidgetEntry(
+  id: 'twoPartners',
+  name: 'TwoPartners',
+  genreIds: const ['basics'],
+  summary: '',
+  description: '',
+  docUrl: Uri.parse('https://api.flutter.dev/'),
+  properties: const [
+    PropertySpec(
+      name: 'first',
+      typeLabel: 'bool',
+      description: '',
+      excludes: ['whole'],
+      control: SwitchControl(initialValue: true),
+    ),
+    PropertySpec(
+      name: 'second',
+      typeLabel: 'bool',
+      description: '',
+      excludes: ['whole'],
+      control: SwitchControl(initialValue: true),
+    ),
+    PropertySpec(
+      name: 'whole',
+      typeLabel: 'bool',
+      description: '',
+      initiallyOn: false,
+      excludes: ['first', 'second'],
+      control: SwitchControl(initialValue: true),
+    ),
+  ],
+  build: (args) => const SizedBox(),
+  codeName: 'TwoPartners',
+);

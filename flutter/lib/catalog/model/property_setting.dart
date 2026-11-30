@@ -5,10 +5,10 @@ extension PropertySettings on Map<String, PropertySetting> {
   /// [name] が ON か。設定がなければ OFF。
   bool isOn(String name) => this[name]?.on ?? false;
 
-  /// [name] を OFF にした設定。値は覚えておく。[name] が `null` か、設定がなければそのまま。
-  Map<String, PropertySetting> withOff(String? name) => {
+  /// [names] を全部 OFF にした設定。値は覚えておく。設定がない名前は飛ばす。
+  Map<String, PropertySetting> withOff(Iterable<String> names) => {
     ...this,
-    if (name != null)
+    for (final name in names)
       if (this[name] case final setting?) name: setting.copyWith(on: false),
   };
 }
