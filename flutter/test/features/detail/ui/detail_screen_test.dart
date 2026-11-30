@@ -469,6 +469,48 @@ void main() {
     expect(inCard('data'), findsOneWidget);
   });
 
+  group('文字を変えてから戻す', () {
+    final field = inPanel(find.byType(TextField));
+
+    String fieldText(WidgetTester tester) => tester
+        .widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        )
+        .controller
+        .text;
+
+    for (final (id, name, button) in [
+      ('TC-95', '初期状態に戻す', find.byTooltip('初期状態に戻す')),
+      ('TC-96', '既定に戻す', inPanel(find.text('既定に戻す'))),
+    ]) {
+      Future<void> changeAndReset(WidgetTester tester) async {
+        await pumpDetail(tester, 'text');
+        await tester.enterText(field, 'さようなら');
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('$id: $nameを押すと、入力欄の文字も最初の値に戻る', (tester) async {
+        await changeAndReset(tester);
+
+        expect(preview<Text>(tester).data, 'こんにちは');
+        expect(fieldText(tester), 'こんにちは');
+      });
+
+      testWidgets('$id: $nameを押したあとに続けて打つと、最初の値に続く', (tester) async {
+        await changeAndReset(tester);
+
+        // enterText は文字を全部置き換えるので、今の文字の末尾に打ったことにする
+        tester.testTextInput.enterText('${fieldText(tester)}!');
+        await tester.pumpAndSettle();
+
+        expect(fieldText(tester), 'こんにちは!');
+        expect(preview<Text>(tester).data, 'こんにちは!');
+      });
+    }
+  });
+
   group('コードの帯', () {
     testWidgets('TC-62: padding を 24 にすると帯がその行になり、変えた印が付く', (tester) async {
       await pumpDetail(tester, 'container');
