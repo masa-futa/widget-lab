@@ -22,17 +22,17 @@ final class DetailState {
   });
 
   /// [entry] を開いたときの状態。
-  DetailState.initial(this.entry, this.genres)
-    : settings = entry.initialSettings(),
-      selected = _firstSelected(entry),
-      comparing = null,
-      showsReferences = false,
-      notice = null,
-      selectedChild = firstChildOf(
-        entry,
-        _firstSelected(entry),
-        entry.initialSettings(),
-      );
+  factory DetailState.initial(WidgetEntry entry, List<Genre> genres) {
+    final settings = entry.initialSettings();
+    final selected = _firstSelected(entry, settings);
+    return DetailState(
+      entry: entry,
+      genres: genres,
+      settings: settings,
+      selected: selected,
+      selectedChild: firstChildOf(entry, selected, settings),
+    );
+  }
 
   final WidgetEntry entry;
 
@@ -163,9 +163,11 @@ final class DetailState {
     notice: notice != null ? notice() : this.notice,
   );
 
-  /// 最初の ON のプロパティ。なければ最初のプロパティ。
-  static String? _firstSelected(WidgetEntry entry) {
-    final settings = entry.initialSettings();
+  /// [settings] で最初の ON のプロパティ。なければ最初のプロパティ。
+  static String? _firstSelected(
+    WidgetEntry entry,
+    Map<String, PropertySetting> settings,
+  ) {
     final properties = entry.properties;
     return (properties.where((spec) => spec.isOnIn(settings)).firstOrNull ??
             properties.firstOrNull)
