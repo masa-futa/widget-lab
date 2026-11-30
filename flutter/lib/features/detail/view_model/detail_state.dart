@@ -89,12 +89,12 @@ final class DetailState {
       entry.properties.where((spec) => spec.isOnIn(settings)).length;
 
   /// 選んでいるプロパティの定義。
-  PropertySpec? get selectedSpec => _specOf(selected);
+  PropertySpec? get selectedSpec => entry.propertyNamed(selected);
 
   /// 比べているプロパティの定義。プロパティを比べていなければ `null`
   /// （使った／使わないの比較も `null`）。
   PropertySpec? get comparingSpec => switch (comparing) {
-    ComparingProperty(:final name) => _specOf(name),
+    ComparingProperty(:final name) => entry.propertyNamed(name),
     ComparingUse() || null => null,
   };
 
@@ -123,7 +123,8 @@ final class DetailState {
         // 付けた側が ON になるので、同時に使えない相手は OFF にする
         if (on)
           for (final other
-              in _specOf(comparing.name)?.excludes ?? const <String>[])
+              in entry.propertyNamed(comparing.name)?.excludes ??
+                  const <String>[])
             if (settings[other] case final otherSetting?)
               other: otherSetting.copyWith(on: false),
         comparing.name: setting.copyWith(on: on),
@@ -144,9 +145,9 @@ final class DetailState {
   /// [name] のプロパティが効くか（`requires` の相手がコードに書かれる）。
   /// 相手がなければ常に `true`。相手が ON でも `omitIf` で書かれないときは効かない。
   bool isEffective(String name) {
-    final requires = _specOf(name)?.requires;
+    final requires = entry.propertyNamed(name)?.requires;
     if (requires == null) return true;
-    return _specOf(requires)?.isWrittenIn(settings) ?? true;
+    return entry.propertyNamed(requires)?.isWrittenIn(settings) ?? true;
   }
 
   DetailState copyWith({
@@ -167,9 +168,6 @@ final class DetailState {
     notice: notice != null ? notice() : this.notice,
   );
 
-  PropertySpec? _specOf(String? name) =>
-      entry.properties.where((spec) => spec.name == name).firstOrNull;
-
   /// 最初の ON のプロパティ。なければ最初のプロパティ。
   static String? _firstSelected(WidgetEntry entry) {
     final settings = entry.initialSettings();
@@ -186,7 +184,7 @@ final class DetailState {
     String? name,
     Map<String, PropertySetting> settings,
   ) {
-    final spec = entry.properties.where((p) => p.name == name).firstOrNull;
+    final spec = entry.propertyNamed(name);
     if (spec == null) return null;
     final children = spec.children;
     if (children.isEmpty) return null;

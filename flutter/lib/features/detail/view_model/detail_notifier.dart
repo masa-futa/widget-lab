@@ -79,9 +79,7 @@ class DetailNotifier extends _$DetailNotifier {
 
   /// 必須のプロパティは変えない。ON にしたら、同時に使えない相手を OFF にして知らせる。
   void propertyToggled(String name, bool on) {
-    final spec = state.entry.properties
-        .where((p) => p.name == name)
-        .firstOrNull;
+    final spec = state.entry.propertyNamed(name);
     if (spec == null || spec.required) return;
     final setting = state.settings[name];
     if (setting == null) return;
@@ -131,7 +129,7 @@ class DetailNotifier extends _$DetailNotifier {
 
   /// [name] の設定を [setting] にする。ON なら、同時に使えない相手を OFF にして知らせる。
   void _apply(String name, PropertySetting setting) {
-    final spec = state.entry.properties.where((p) => p.name == name).first;
+    final spec = state.entry.propertyNamed(name)!;
     final settings = {...state.settings, name: setting};
     String? turnedOff;
     if (setting.on) {

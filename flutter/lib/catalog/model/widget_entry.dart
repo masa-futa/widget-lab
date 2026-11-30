@@ -80,6 +80,10 @@ final class WidgetEntry {
   /// 使わない場合のよくある書き方（手で書いたコード）。包みを外すだけで済む Widget は `null`。
   final String? codeWithout;
 
+  /// [name] のプロパティの定義。ない名前（`null` を含む）なら `null`。
+  PropertySpec? propertyNamed(String? name) =>
+      properties.where((spec) => spec.name == name).firstOrNull;
+
   /// 開いたときの、全プロパティの設定。
   Map<String, PropertySetting> initialSettings() => {
     for (final spec in properties) spec.name: spec.initialSetting,
