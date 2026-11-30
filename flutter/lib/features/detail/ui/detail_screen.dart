@@ -271,8 +271,7 @@ class _PanelAreaState extends ConsumerState<_PanelArea> {
                   onRelationTapped: notifier.propertySelected,
                   onNoticeDismissed: notifier.noticeDismissed,
                   onRequiresTurnedOn: switch (spec.requires) {
-                    final requires?
-                        when !(state.settings[requires]?.on ?? true) =>
+                    final requires? when spec.lacksRequiredIn(state.settings) =>
                       (name) => notifier.propertyToggled(name, true),
                     _ => null,
                   },

@@ -77,7 +77,7 @@ final class PropertySpec {
 
   /// [settings] のもとで ON か。必須なら常に ON、設定がなければ OFF。
   bool isOnIn(Map<String, PropertySetting> settings) =>
-      required || (settings[name]?.on ?? false);
+      required || settings.isOn(name);
 
   /// [settings] のもとでコードに書くか。ON で、[omitIf] に当たらない。
   bool isWrittenIn(Map<String, PropertySetting> settings) =>
@@ -86,6 +86,17 @@ final class PropertySpec {
   /// [settings] のもとでの値。設定がなければ最初の値。
   ControlValue valueIn(Map<String, PropertySetting> settings) =>
       settings[name]?.value ?? control.initial;
+
+  /// [settings] で ON になっている、同時には使えない相手。いなければ `null`。
+  String? conflictIn(Map<String, PropertySetting> settings) =>
+      excludes.where(settings.isOn).firstOrNull;
+
+  /// [settings] のもとで [requires] の相手が OFF か。相手がなければ `false`。
+  bool lacksRequiredIn(Map<String, PropertySetting> settings) =>
+      switch (requires) {
+        final requires? => !(settings[requires]?.on ?? true),
+        null => false,
+      };
 
   /// 入れ子の中身。入れ子のプロパティでなければ空。
   List<PropertySpec> get children => switch (control) {

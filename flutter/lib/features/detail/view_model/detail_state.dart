@@ -118,15 +118,10 @@ final class DetailState {
     final child = comparing.child;
     final value = setting.value;
     if (child == null || value is! NestedValue) {
+      // 付けた側が ON になるので、同時に使えない相手は OFF にする
+      final conflict = on ? comparingSpec?.conflictIn(settings) : null;
       return {
-        ...settings,
-        // 付けた側が ON になるので、同時に使えない相手は OFF にする
-        if (on)
-          for (final other
-              in entry.propertyNamed(comparing.name)?.excludes ??
-                  const <String>[])
-            if (settings[other] case final otherSetting?)
-              other: otherSetting.copyWith(on: false),
+        ...settings.withOff(conflict),
         comparing.name: setting.copyWith(on: on),
       };
     }
@@ -190,9 +185,7 @@ final class DetailState {
     if (children.isEmpty) return null;
     final value = settings[name]?.value;
     if (value is! NestedValue) return null;
-    return (children
-                .where((c) => value.settings[c.name]?.on ?? false)
-                .firstOrNull ??
+    return (children.where((c) => value.settings.isOn(c.name)).firstOrNull ??
             children.first)
         .name;
   }

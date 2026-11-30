@@ -130,18 +130,9 @@ class DetailNotifier extends _$DetailNotifier {
   /// [name] の設定を [setting] にする。ON なら、同時に使えない相手を OFF にして知らせる。
   void _apply(String name, PropertySetting setting) {
     final spec = state.entry.propertyNamed(name)!;
-    final settings = {...state.settings, name: setting};
-    String? turnedOff;
-    if (setting.on) {
-      for (final other in spec.excludes) {
-        final otherSetting = settings[other];
-        if (otherSetting == null || !otherSetting.on) continue;
-        settings[other] = otherSetting.copyWith(on: false);
-        turnedOff ??= other;
-      }
-    }
+    final turnedOff = setting.on ? spec.conflictIn(state.settings) : null;
     state = state.copyWith(
-      settings: settings,
+      settings: {...state.settings.withOff(turnedOff), name: setting},
       notice: () => turnedOff == null
           ? null
           : ExclusionNotice(turnedOn: name, turnedOff: turnedOff),

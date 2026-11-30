@@ -1,5 +1,18 @@
 import 'package:widget_lab/catalog/model/control_value.dart';
 
+/// プロパティの名前ごとの設定を読む・変える。
+extension PropertySettings on Map<String, PropertySetting> {
+  /// [name] が ON か。設定がなければ OFF。
+  bool isOn(String name) => this[name]?.on ?? false;
+
+  /// [name] を OFF にした設定。値は覚えておく。[name] が `null` か、設定がなければそのまま。
+  Map<String, PropertySetting> withOff(String? name) => {
+    ...this,
+    if (name != null)
+      if (this[name] case final setting?) name: setting.copyWith(on: false),
+  };
+}
+
 /// 1つのプロパティの今の設定。OFF にしても [value] は覚えておく。
 final class PropertySetting {
   const PropertySetting({required this.on, required this.value});
