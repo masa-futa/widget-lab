@@ -348,6 +348,8 @@ Provider の名前は riverpod_generator が付けるもので、クラス名か
 | cb_dtl | `openDocsTapped()` → `Future<bool>` | ユーザー＋副作用の結果 | 変化なし。開けたかを返す |
 | cb_dtl | `ProbeNotifier.recorded(List<ProbeEvent>)` | 副作用の結果 | `counts` と `logs` を更新 |
 | cb_dtl | `ProbeNotifier.logCleared()` | ユーザー | `counts` と `logs` を空（木は組み直さないので、回数は次に組み直されるまで 0） |
+| cb_dtl | `ProbeNotifier.logRestored(ProbeState cleared)` | ユーザー（「元に戻す」） | 消す前の状態に戻す |
+| cb_dtl | `ProbeNotifier.copyTapped(String text)` → `Future<bool>` | ユーザー＋副作用の結果 | 変化なし。出ているログの文を書き、成功したかを返す |
 | cb_dtl | `ProbeNotifier.restarted()` | ユーザー（比較の開始・終了・初期状態に戻す） | `counts` と `logs` を空にし、`epoch` を進める。プレビューは `epoch` を DemoProbe の key にしてデモの木を組み直すので、どの子も 1 回目から数える（開いたときと同じ見え方。左右を同じ出発点から比べられる） |
 
 ## 共通の処理と状態
@@ -416,7 +418,7 @@ Provider の名前は riverpod_generator が付けるもので、クラス名か
 | 相手 | この処理でしていること | 失敗したとき |
 |---|---|---|
 | url_launcher（`launchUrl`、外部のブラウザ） | 公式の API ドキュメントを開く。https でない URL は開かない（ほかのアプリを起動させない） | `false` を返し、Snackbar。例外（`Exception`）も `false` |
-| Flutter の `Clipboard.setData` | コードをコピー | 例外（`Exception`）を捕まえて `false`、Snackbar |
+| Flutter の `Clipboard.setData` | コードをコピー・ログをコピー | 例外（`Exception`）を捕まえて `false`、Snackbar |
 
 `CatalogRepository` は `abstract interface class` で、同梱データを返す実装は `BundledCatalogRepository`。`entryById(id)` は詳細画面が ID から1件を引くのに使う（ない ID は `null`）。Client も同じく interface と `System…` の実装に分け、テストでは fake に差し替える。
 

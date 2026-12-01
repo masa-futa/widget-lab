@@ -226,7 +226,7 @@ flowchart TB
 
 | ID | 項目名 | 内容 | 状態変化の有無 | 初期表示 | データ取得元 |
 |-|-|-|-|-|-|
-| lgs-head | 見出し | 「ログ」（title3）と、右に `TextButton`「ログを消す」 | 無 | 表示 | - |
+| lgs-head | 見出し | 「ログ」（title3）と、右に `TextButton`「ログを消す」。ログが 0 件なら押せない | 有 | 表示 | - |
 | lgs-filt | 絞り込み | `FilterChip`「build を除く」と、比較中のログがあるときだけ側の切り替え（`SegmentedButton`「すべて／使った側／使わない側」）。開き直すと最初に戻る | 有 | 絞り込まない | - |
 | lgs-copy | コピー | `TextButton`「コピー」。出ているログが 0 件なら押せない | 有 | 表示 | - |
 | lgs-list | ログの一覧 | 新しい順に最大 50 件。1 行に時刻（`HH:mm:ss`、caption1、ink-secondary）・側の札（比較中に起きたものだけ）・文（subheadline）。同じフレームに同じ出来事が重なったら「ScrollUpdateNotification ×6」のように 1 行にまとめる。開いている間に起きたものもすぐ足す | 有 | 今のログ | ProbeNotifier |
