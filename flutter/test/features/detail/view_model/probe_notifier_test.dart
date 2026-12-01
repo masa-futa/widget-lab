@@ -116,7 +116,7 @@ void main() {
     expect(read(container).visibleLogs(), hasLength(3));
   });
 
-  test('TC-96: 側で絞ると、その側のログが残る', () {
+  test('TC-96: 側で絞ると、その側のログだけが残る', () {
     final container = makeContainer();
     notifierOf(container).recorded(const [
       BuildEvent(side: DemoSide.used, label: '読む子', comparing: true),
@@ -125,10 +125,7 @@ void main() {
 
     final logs = read(container).visibleLogs(side: DemoSide.unused);
 
-    expect(
-      logs.map((log) => log.message),
-      contains(const BuildMessage(label: '読む子', count: 1)),
-    );
+    expect(logs.map((log) => log.side), const [DemoSide.unused]);
   });
 
   test('計測をやり直すと空になり、組み直しの合図（epoch）が進む', () {
@@ -149,6 +146,18 @@ void main() {
     notifierOf(container).logCleared();
 
     expect(read(container).epoch, 0);
+  });
+
+  test('計測をやり直した後に消しても、組み直しの合図は変わらない', () {
+    final container = makeContainer();
+    final notifier = notifierOf(container);
+    notifier.restarted();
+    notifier.recorded(const [BuildEvent(side: DemoSide.used, label: '読む子')]);
+
+    notifier.logCleared();
+
+    expect(read(container).logs, isEmpty);
+    expect(read(container).epoch, 1);
   });
 
   test('TC-37: ログを消すと回数も 0 になり、次の build は 1 から数える', () {

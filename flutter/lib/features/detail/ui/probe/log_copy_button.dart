@@ -22,13 +22,18 @@ class _LogCopyButtonState extends State<LogCopyButton> {
   bool _copied = false;
   Timer? _resetTimer;
 
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
   Future<void> _copy(Future<bool> Function() onCopy) async {
     final copied = await onCopy();
     if (!mounted) return;
-    _resetTimer?.cancel();
     setState(() => _copied = copied);
     if (copied) {
-      _resetTimer = Timer(
+      _resetTimer ??= Timer(
         LogCopyButton.copiedDuration,
         () => setState(() => _copied = false),
       );

@@ -132,7 +132,7 @@ class _LogSheetState extends ConsumerState<LogSheet> {
             if (i > 0) const Divider(height: 1),
             _LogRow(log: log),
           ],
-        if (state.logs.length > ProbeNotifier.maxLogs) ...[
+        if (state.logs.length >= ProbeNotifier.maxLogs) ...[
           Gap(spacing.xs),
           Text(
             l10n.probeLogCapped(ProbeNotifier.maxLogs),
@@ -160,9 +160,7 @@ class _LogRow extends StatelessWidget {
     final spacing = NimiSpacing.of(context);
     final time = logTime(log.time);
     final text = logText(l10n, log);
-    return Semantics(
-      label: l10n.probeLogRowSemantics(time, text),
-      excludeSemantics: true,
+    return MergeSemantics(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: spacing.xs),
         child: Row(

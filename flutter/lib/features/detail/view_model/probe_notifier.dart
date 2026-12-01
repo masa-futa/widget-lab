@@ -54,7 +54,9 @@ class ProbeNotifier extends _$ProbeNotifier {
   }
 
   /// ログと回数を空にする（木は組み直さないので、回数は次に組み直されるまで 0）。
-  void logCleared() => state = ProbeState.empty;
+  void logCleared() {
+    state = ProbeState(counts: const {}, logs: const [], epoch: state.epoch);
+  }
 
   /// 消したログと回数を [cleared]（消す前の状態）から戻す。
   void logRestored(ProbeState cleared) => state = cleared;

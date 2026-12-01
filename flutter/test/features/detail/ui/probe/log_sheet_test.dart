@@ -87,6 +87,29 @@ void main() {
     expect(find.text('外: Scroll'), findsOneWidget);
   });
 
+  testWidgets('行は、時刻・側の札・文を 1 つにまとめて読む', (tester) async {
+    final semantics = tester.ensureSemantics();
+    record(const [
+      LogEvent(side: DemoSide.unused, text: '外: Scroll', comparing: true),
+    ]);
+    await pumpSheet(tester);
+
+    expect(find.bySemanticsLabel('12:03:31\n使わない\n外: Scroll'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('50 件に達したら、新しいものだけを残していると知らせる', (tester) async {
+    for (var i = 1; i < ProbeNotifier.maxLogs; i++) {
+      record([LogEvent(side: DemoSide.used, text: '$i')]);
+    }
+    await pumpSheet(tester);
+    expect(find.text('新しい 50 件だけを残しています'), findsNothing);
+
+    record(const [LogEvent(side: DemoSide.used, text: '50')]);
+    await tester.pump();
+    expect(find.text('新しい 50 件だけを残しています'), findsOneWidget);
+  });
+
   testWidgets('側の切り替えは、比較中のログがあるときだけ出る', (tester) async {
     record(const [BuildEvent(side: DemoSide.used, label: '読む子')]);
     await pumpSheet(tester);
@@ -143,6 +166,18 @@ void main() {
 
     expect(find.text('コピーできませんでした'), findsOneWidget);
     expect(find.text('コピーしました'), findsNothing);
+  });
+
+  testWidgets('コピーの直後にシートを閉じても例外にならない', (tester) async {
+    record(const [LogEvent(side: DemoSide.used, text: '外')]);
+    await pumpSheet(tester);
+    await tester.tap(find.text('コピー'));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(LogCopyButton.copiedDuration);
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('TC-98: 消したあとに「元に戻す」を押すと、ログと回数が戻る', (tester) async {

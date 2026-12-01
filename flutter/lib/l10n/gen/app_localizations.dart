@@ -507,12 +507,6 @@ abstract class AppLocalizations {
   /// **'コピーしました'**
   String get probeLogCopied;
 
-  /// ログの行の読み上げ
-  ///
-  /// In ja, this message translates to:
-  /// **'{time}、{text}'**
-  String probeLogRowSemantics(String time, String text);
-
   /// ログの帯の読み上げ
   ///
   /// In ja, this message translates to:

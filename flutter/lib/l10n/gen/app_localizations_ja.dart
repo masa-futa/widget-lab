@@ -257,11 +257,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get probeLogCopied => 'コピーしました';
 
   @override
-  String probeLogRowSemantics(String time, String text) {
-    return '$time、$text';
-  }
-
-  @override
   String probeLogSemantics(int count, String latest) {
     return 'ログ、$count 件、最新: $latest';
   }

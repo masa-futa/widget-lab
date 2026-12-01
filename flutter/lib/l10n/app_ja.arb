@@ -417,14 +417,6 @@
   "@probeLogCopy": { "description": "ログのシートの、出ているログをコピーするボタン" },
   "probeLogCopied": "コピーしました",
   "@probeLogCopied": { "description": "コピーした直後のボタン" },
-  "probeLogRowSemantics": "{time}、{text}",
-  "@probeLogRowSemantics": {
-    "description": "ログの行の読み上げ",
-    "placeholders": {
-      "time": { "type": "String", "example": "12:03:48" },
-      "text": { "type": "String", "example": "読む子を build（4 回目）" }
-    }
-  },
   "probeLogSemantics": "ログ、{count} 件、最新: {latest}",
   "@probeLogSemantics": {
     "description": "ログの帯の読み上げ",
