@@ -13,6 +13,16 @@ String logText(AppLocalizations l10n, ProbeLog log) {
   return log.repeat > 1 ? l10n.probeLogRepeat(text, log.repeat) : text;
 }
 
+/// コピーする文（1 件 1 行。時刻・側の札・文）。
+String logsCopyText(AppLocalizations l10n, List<ProbeLog> logs) => [
+  for (final log in logs)
+    [
+      logTime(log.time),
+      if (log.comparing) '[${sideText(l10n, log.side)}]',
+      logText(l10n, log),
+    ].join(' '),
+].join('\n');
+
 /// 側の札（「使った」「使わない」）。
 String sideText(AppLocalizations l10n, DemoSide side) => switch (side) {
   DemoSide.used => l10n.probeSideUsed,

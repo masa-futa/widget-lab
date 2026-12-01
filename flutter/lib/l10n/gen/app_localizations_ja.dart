@@ -225,6 +225,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get probeLogClear => 'ログを消す';
 
   @override
+  String get probeLogCleared => 'ログを消しました';
+
+  @override
+  String get probeLogClearUndo => '元に戻す';
+
+  @override
+  String get probeLogHideBuilds => 'build を除く';
+
+  @override
+  String get probeLogSideAll => 'すべて';
+
+  @override
+  String get probeLogSideUsed => '使った側';
+
+  @override
+  String get probeLogSideUnused => '使わない側';
+
+  @override
+  String get probeLogNoMatch => '条件に合うログはありません';
+
+  @override
+  String probeLogCapped(int max) {
+    return '新しい $max 件だけを残しています';
+  }
+
+  @override
+  String get probeLogCopy => 'コピー';
+
+  @override
+  String get probeLogCopied => 'コピーしました';
+
+  @override
+  String probeLogRowSemantics(String time, String text) {
+    return '$time、$text';
+  }
+
+  @override
   String probeLogSemantics(int count, String latest) {
     return 'ログ、$count 件、最新: $latest';
   }

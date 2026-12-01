@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:widget_lab/core/data/clipboard_client.dart';
+import 'package:widget_lab/features/detail/ui/probe/log_copy_button.dart';
 import 'package:widget_lab/features/detail/ui/probe/log_sheet.dart';
 import 'package:widget_lab/features/detail/view_model/probe_notifier.dart';
 import 'package:widget_lab/features/detail/view_model/probe_state.dart';
 
+import '../../fakes.dart';
 import '../pump.dart';
 
 const _entryId = 'behavior';
@@ -12,11 +15,16 @@ const _entryId = 'behavior';
 void main() {
   late ProviderContainer container;
   late DateTime now;
+  late FakeClipboardClient clipboard;
 
   setUp(() {
     now = DateTime(2026, 10, 28, 12, 3, 31);
+    clipboard = FakeClipboardClient();
     container = ProviderContainer(
-      overrides: [probeClockProvider.overrideWithValue(() => now)],
+      overrides: [
+        probeClockProvider.overrideWithValue(() => now),
+        clipboardClientProvider.overrideWith((ref) => clipboard),
+      ],
     );
     addTearDown(container.dispose);
     container.listen(probeProvider(_entryId), (_, _) {});
@@ -77,5 +85,82 @@ void main() {
     await tester.pump();
 
     expect(find.text('外: Scroll'), findsOneWidget);
+  });
+
+  testWidgets('側の切り替えは、比較中のログがあるときだけ出る', (tester) async {
+    record(const [BuildEvent(side: DemoSide.used, label: '読む子')]);
+    await pumpSheet(tester);
+    expect(find.text('使わない側'), findsNothing);
+
+    record(const [
+      BuildEvent(side: DemoSide.unused, label: '読む子', comparing: true),
+    ]);
+    await tester.pump();
+    expect(find.text('使わない側'), findsOneWidget);
+  });
+
+  testWidgets('TC-97: コピーすると、出ているログがクリップボードに入り、少しの間「コピーしました」になる', (
+    tester,
+  ) async {
+    record(const [
+      BuildEvent(side: DemoSide.used, label: '読む子', comparing: true),
+      LogEvent(side: DemoSide.unused, text: '外', comparing: true, repeat: 2),
+    ]);
+    await pumpSheet(tester);
+    await tester.tap(find.text('build を除く'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('コピー'));
+    await tester.pump();
+
+    expect(clipboard.written, ['12:03:31 [使わない] 外 ×2']);
+    expect(find.text('コピーしました'), findsOneWidget);
+
+    await tester.pump(LogCopyButton.copiedDuration);
+    expect(find.text('コピー'), findsOneWidget);
+  });
+
+  testWidgets('TC-97: 書けなければ「コピーできませんでした」', (tester) async {
+    clipboard = FakeClipboardClient(succeeds: false);
+    record(const [LogEvent(side: DemoSide.used, text: '外')]);
+    await pumpSheet(tester);
+
+    await tester.tap(find.text('コピー'));
+    await tester.pump();
+
+    expect(find.text('コピーできませんでした'), findsOneWidget);
+    expect(find.text('コピーしました'), findsNothing);
+  });
+
+  testWidgets('TC-98: 消したあとに「元に戻す」を押すと、ログと回数が戻る', (tester) async {
+    record(const [BuildEvent(side: DemoSide.used, label: '読む子')]);
+    await pumpSheet(tester);
+    await tester.tap(find.text('ログを消す'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('元に戻す'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('読む子を build（1 回目）'), findsOneWidget);
+    expect(
+      container
+          .read(probeProvider(_entryId))
+          .countOf(const ProbeKey(DemoSide.used, '読む子')),
+      1,
+    );
+  });
+
+  testWidgets('TC-99: 絞り込みの結果が 0 件なら「条件に合うログはありません」で、コピーは押せない', (tester) async {
+    record(const [BuildEvent(side: DemoSide.used, label: '読む子')]);
+    await pumpSheet(tester);
+
+    await tester.tap(find.text('build を除く'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('条件に合うログはありません'), findsOneWidget);
+    expect(
+      tester.widget<LogCopyButton>(find.byType(LogCopyButton)).onCopy,
+      isNull,
+    );
   });
 }

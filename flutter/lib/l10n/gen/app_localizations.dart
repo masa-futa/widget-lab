@@ -447,6 +447,72 @@ abstract class AppLocalizations {
   /// **'ログを消す'**
   String get probeLogClear;
 
+  /// ログを消したときの Snackbar
+  ///
+  /// In ja, this message translates to:
+  /// **'ログを消しました'**
+  String get probeLogCleared;
+
+  /// ログを消したときの Snackbar の、消す前に戻すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻す'**
+  String get probeLogClearUndo;
+
+  /// ログのシートの、build のログを除くチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'build を除く'**
+  String get probeLogHideBuilds;
+
+  /// ログのシートの側の切り替え（両側）
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get probeLogSideAll;
+
+  /// ログのシートの側の切り替え（使った側だけ）
+  ///
+  /// In ja, this message translates to:
+  /// **'使った側'**
+  String get probeLogSideUsed;
+
+  /// ログのシートの側の切り替え（使わない側だけ）
+  ///
+  /// In ja, this message translates to:
+  /// **'使わない側'**
+  String get probeLogSideUnused;
+
+  /// ログはあるが、絞り込みの結果が 0 件のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'条件に合うログはありません'**
+  String get probeLogNoMatch;
+
+  /// ログが残せる件数に達したときに一覧の下に出す
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい {max} 件だけを残しています'**
+  String probeLogCapped(int max);
+
+  /// ログのシートの、出ているログをコピーするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'コピー'**
+  String get probeLogCopy;
+
+  /// コピーした直後のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーしました'**
+  String get probeLogCopied;
+
+  /// ログの行の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{time}、{text}'**
+  String probeLogRowSemantics(String time, String text);
+
   /// ログの帯の読み上げ
   ///
   /// In ja, this message translates to:

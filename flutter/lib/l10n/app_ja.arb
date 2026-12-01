@@ -394,6 +394,37 @@
   "@probeLogClear": {
     "description": "ログのシートの、ログと回数を空にするボタン"
   },
+  "probeLogCleared": "ログを消しました",
+  "@probeLogCleared": { "description": "ログを消したときの Snackbar" },
+  "probeLogClearUndo": "元に戻す",
+  "@probeLogClearUndo": { "description": "ログを消したときの Snackbar の、消す前に戻すボタン" },
+  "probeLogHideBuilds": "build を除く",
+  "@probeLogHideBuilds": { "description": "ログのシートの、build のログを除くチップ" },
+  "probeLogSideAll": "すべて",
+  "@probeLogSideAll": { "description": "ログのシートの側の切り替え（両側）" },
+  "probeLogSideUsed": "使った側",
+  "@probeLogSideUsed": { "description": "ログのシートの側の切り替え（使った側だけ）" },
+  "probeLogSideUnused": "使わない側",
+  "@probeLogSideUnused": { "description": "ログのシートの側の切り替え（使わない側だけ）" },
+  "probeLogNoMatch": "条件に合うログはありません",
+  "@probeLogNoMatch": { "description": "ログはあるが、絞り込みの結果が 0 件のとき" },
+  "probeLogCapped": "新しい {max} 件だけを残しています",
+  "@probeLogCapped": {
+    "description": "ログが残せる件数に達したときに一覧の下に出す",
+    "placeholders": { "max": { "type": "int", "example": "50" } }
+  },
+  "probeLogCopy": "コピー",
+  "@probeLogCopy": { "description": "ログのシートの、出ているログをコピーするボタン" },
+  "probeLogCopied": "コピーしました",
+  "@probeLogCopied": { "description": "コピーした直後のボタン" },
+  "probeLogRowSemantics": "{time}、{text}",
+  "@probeLogRowSemantics": {
+    "description": "ログの行の読み上げ",
+    "placeholders": {
+      "time": { "type": "String", "example": "12:03:48" },
+      "text": { "type": "String", "example": "読む子を build（4 回目）" }
+    }
+  },
   "probeLogSemantics": "ログ、{count} 件、最新: {latest}",
   "@probeLogSemantics": {
     "description": "ログの帯の読み上げ",
