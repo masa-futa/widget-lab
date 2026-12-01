@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:widget_lab/features/detail/view_model/probe_state.dart';
 import 'package:widget_lab/l10n/gen/app_localizations.dart';
 
@@ -29,9 +30,7 @@ String sideText(AppLocalizations l10n, DemoSide side) => switch (side) {
   DemoSide.unused => l10n.probeSideUnused,
 };
 
-/// ログの時刻（`HH:mm:ss`）。
-String logTime(DateTime time) => [
-  time.hour,
-  time.minute,
-  time.second,
-].map((n) => n.toString().padLeft(2, '0')).join(':');
+final _timeFormat = DateFormat('hh:mm:ss');
+
+/// ログの時刻（時・分・秒を 2 桁ずつ）。
+String logTime(DateTime time) => _timeFormat.format(time);
