@@ -13,9 +13,9 @@ String logText(AppLocalizations l10n, ProbeLog log) {
   return log.repeat > 1 ? l10n.probeLogRepeat(text, log.repeat) : text;
 }
 
-/// コピーする文（1 件 1 行。時刻・側の札・文）。
+/// コピーする文（起きた順に 1 件 1 行。時刻・側の札・文）。
 String logsCopyText(AppLocalizations l10n, List<ProbeLog> logs) => [
-  for (final log in logs)
+  for (final log in [...logs]..sort((a, b) => a.time.compareTo(b.time)))
     [
       logTime(log.time),
       if (log.comparing) '[${sideText(l10n, log.side)}]',

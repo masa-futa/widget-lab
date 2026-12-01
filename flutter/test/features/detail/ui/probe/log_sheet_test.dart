@@ -120,6 +120,19 @@ void main() {
     expect(find.text('コピー'), findsOneWidget);
   });
 
+  testWidgets('TC-97: コピーしたログは、古い順に並ぶ', (tester) async {
+    record(const [LogEvent(side: DemoSide.used, text: '内')]);
+    now = DateTime(2026, 10, 28, 12, 3, 48);
+    record(const [LogEvent(side: DemoSide.used, text: '外')]);
+    await pumpSheet(tester);
+
+    await tester.tap(find.text('コピー'));
+    await tester.pump();
+
+    expect(clipboard.written, ['12:03:31 内\n12:03:48 外']);
+    await tester.pump(LogCopyButton.copiedDuration);
+  });
+
   testWidgets('TC-97: 書けなければ「コピーできませんでした」', (tester) async {
     clipboard = FakeClipboardClient(succeeds: false);
     record(const [LogEvent(side: DemoSide.used, text: '外')]);

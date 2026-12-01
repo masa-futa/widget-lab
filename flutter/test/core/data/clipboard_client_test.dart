@@ -13,6 +13,17 @@ void main() {
     expect(written?.text, 'Padding()');
   });
 
+  test('複数行は、字下げを残して書く', () async {
+    ClipboardData? written;
+    final client = SystemClipboardClient(
+      setData: (data) async => written = data,
+    );
+
+    await client.setText('Padding(\n  padding: EdgeInsets.all(16),\n)');
+
+    expect(written?.text, 'Padding(\n  padding: EdgeInsets.all(16),\n)');
+  });
+
   test('クリップボードに書けなければ false', () async {
     final client = SystemClipboardClient(
       setData: (data) async => throw PlatformException(code: 'denied'),
