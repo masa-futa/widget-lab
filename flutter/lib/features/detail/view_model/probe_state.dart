@@ -144,6 +144,18 @@ final class ProbeState {
 
   int countOf(ProbeKey key) => counts[key] ?? 0;
 
+  /// 比較中に起きたログがある（側で絞れる）。
+  bool get hasComparingLogs => logs.any((log) => log.comparing);
+
+  /// 絞り込んだログ（新しい順）。[side] が `null` なら両側、[hidesBuilds] なら
+  /// build のログを除く。
+  List<ProbeLog> visibleLogs({DemoSide? side, bool hidesBuilds = false}) => [
+    for (final log in logs)
+      if ((side == null || log.side == side) &&
+          !(hidesBuilds && log.message is BuildMessage))
+        log,
+  ];
+
   @override
   bool operator ==(Object other) =>
       other is ProbeState &&

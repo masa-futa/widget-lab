@@ -99,6 +99,38 @@ void main() {
     expect(logs.last.message, const TextMessage('1'));
   });
 
+  test('TC-95: 「build を除く」で絞ると、出来事のログだけが新しい順に残る', () {
+    final container = makeContainer();
+    notifierOf(container).recorded(const [
+      LogEvent(side: DemoSide.used, text: '1'),
+      BuildEvent(side: DemoSide.used, label: '読む子'),
+      LogEvent(side: DemoSide.used, text: '2'),
+    ]);
+
+    final logs = read(container).visibleLogs(hidesBuilds: true);
+
+    expect(logs.map((log) => log.message), const [
+      TextMessage('2'),
+      TextMessage('1'),
+    ]);
+    expect(read(container).visibleLogs(), hasLength(3));
+  });
+
+  test('TC-96: 側で絞ると、その側のログが残る', () {
+    final container = makeContainer();
+    notifierOf(container).recorded(const [
+      BuildEvent(side: DemoSide.used, label: '読む子', comparing: true),
+      BuildEvent(side: DemoSide.unused, label: '読む子', comparing: true),
+    ]);
+
+    final logs = read(container).visibleLogs(side: DemoSide.unused);
+
+    expect(
+      logs.map((log) => log.message),
+      contains(const BuildMessage(label: '読む子', count: 1)),
+    );
+  });
+
   test('計測をやり直すと空になり、組み直しの合図（epoch）が進む', () {
     final container = makeContainer();
     final notifier = notifierOf(container);

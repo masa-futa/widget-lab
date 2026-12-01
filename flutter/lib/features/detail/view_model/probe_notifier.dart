@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widget_lab/core/data/clipboard_client.dart';
 import 'package:widget_lab/features/detail/view_model/probe_state.dart';
 
 part 'probe_notifier.g.dart';
@@ -53,9 +54,14 @@ class ProbeNotifier extends _$ProbeNotifier {
   }
 
   /// ログと回数を空にする（木は組み直さないので、回数は次に組み直されるまで 0）。
-  void logCleared() {
-    state = ProbeState(counts: const {}, logs: const [], epoch: state.epoch);
-  }
+  void logCleared() => state = ProbeState.empty;
+
+  /// 消したログと回数を [cleared]（消す前の状態）から戻す。
+  void logRestored(ProbeState cleared) => state = cleared;
+
+  /// [text]（View が文言にしたログ）をクリップボードに書く。書けなければ `false`。
+  Future<bool> copyTapped(String text) =>
+      ref.read(clipboardClientProvider).setText(text);
 
   /// 計測をやり直す（比較の開始・終了と初期状態に戻す）。ログと回数を空にし、
   /// [ProbeState.epoch] を進めてデモの木を組み直させる（どの子も 1 回目から数える）。
