@@ -772,5 +772,39 @@ void main() {
       expect(withoutSide['color']!.on, isFalse);
       expect(withoutSide['decoration']!.on, isTrue);
     });
+
+    test('子を比べると、親は両側 ON なので、同時に使えない相手は両側とも OFF（元の設定は変えない）', () {
+      final c = makeContainer(
+        repository: FakeCatalogRepository([relationEntry]),
+      );
+      expect(stateOf(c).settings['color']!.on, isTrue);
+      notifierOf(c)
+        ..propertySelected('decoration')
+        ..childSelected('round')
+        ..compareTapped('decoration');
+      for (final side in [true, false]) {
+        final settings = stateOf(c).settingsForSide(on: side);
+        expect(settings['decoration']!.on, isTrue, reason: 'side=$side');
+        expect(settings['color']!.on, isFalse, reason: 'side=$side');
+      }
+      expect(stateOf(c).settings['color']!.on, isTrue);
+    });
+
+    test('Container の decoration を選んで比べると、両側とも color は OFF', () {
+      final c = makeContainer();
+      final notifier = c.read(detailProvider('container').notifier)
+        ..propertySelected('decoration');
+      notifier.compareTapped('decoration');
+      final state = c.read(detailProvider('container'));
+      expect(state.comparing, isA<ComparingProperty>());
+      expect((state.comparing! as ComparingProperty).child, isNotNull);
+      for (final side in [true, false]) {
+        expect(
+          state.settingsForSide(on: side)['color']!.on,
+          isFalse,
+          reason: 'side=$side',
+        );
+      }
+    });
   });
 }
