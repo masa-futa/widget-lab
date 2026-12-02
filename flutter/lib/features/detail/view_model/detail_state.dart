@@ -121,11 +121,7 @@ final class DetailState {
       return {
         ...settings,
         // 付けた側が ON になるので、同時に使えない相手は OFF にする
-        if (on)
-          for (final other
-              in _specOf(comparing.name)?.excludes ?? const <String>[])
-            if (settings[other] case final otherSetting?)
-              other: otherSetting.copyWith(on: false),
+        if (on) ..._excludedOff(comparing.name),
         comparing.name: setting.copyWith(on: on),
       };
     }
@@ -133,7 +129,9 @@ final class DetailState {
     if (childSetting == null) return settings;
     return {
       ...settings,
-      // 親が OFF のままだと左右が同じ絵になるので、両側とも親を ON にして子だけ変える
+      // 親が OFF のままだと左右が同じ絵になるので、両側とも親を ON にして子だけ変える。
+      // 親が両側で ON になるので、同時に使えない相手は両側とも OFF にする
+      ..._excludedOff(comparing.name),
       comparing.name: setting.copyWith(
         on: true,
         value: value.copyWithChild(child, childSetting.copyWith(on: on)),
@@ -169,6 +167,13 @@ final class DetailState {
 
   PropertySpec? _specOf(String? name) =>
       entry.properties.where((spec) => spec.name == name).firstOrNull;
+
+  /// [name] と同時に使えない相手を、OFF にした設定（値は覚えたまま）。
+  Map<String, PropertySetting> _excludedOff(String name) => {
+    for (final other in _specOf(name)?.excludes ?? const <String>[])
+      if (settings[other] case final otherSetting?)
+        other: otherSetting.copyWith(on: false),
+  };
 
   /// 最初の ON のプロパティ。なければ最初のプロパティ。
   static String? _firstSelected(WidgetEntry entry) {
